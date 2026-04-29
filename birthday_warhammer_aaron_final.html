@@ -1,0 +1,353 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);}
+
+#intro{min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1rem;position:relative;overflow:hidden;background:#0a0a0a;border-radius:var(--border-radius-lg);}
+.conf-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.cp{position:absolute;border-radius:2px;animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0deg);opacity:1;}100%{transform:translateY(520px) rotate(800deg);opacity:0;}}
+
+.stars{position:absolute;inset:0;pointer-events:none;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:0.1;}to{opacity:0.9;}}
+
+.intro-cake{font-size:clamp(48px,10vw,72px);margin-bottom:8px;animation:bounce 1.3s ease-in-out infinite alternate;}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-12px);}}
+
+.intro-name{font-size:clamp(36px,10vw,58px);font-weight:500;letter-spacing:clamp(4px,2vw,10px);margin-bottom:6px;background:linear-gradient(135deg,#ec407a,#42a5f5,#ec407a);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite;}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+
+.intro-title{font-size:clamp(16px,4vw,22px);font-weight:500;color:#fff;margin-bottom:4px;}
+.intro-sub{font-size:clamp(11px,3vw,14px);color:#aaa;margin-bottom:20px;line-height:1.6;}
+
+.music-btn{background:transparent;border:1.5px solid #ec407a;color:#ec407a;border-radius:20px;padding:7px 18px;font-size:13px;cursor:pointer;font-family:var(--font-sans);margin-bottom:16px;transition:background 0.2s;}
+.music-btn:hover{background:rgba(236,64,122,0.15);}
+
+.intro-btn{font-size:clamp(13px,3.5vw,15px);padding:12px clamp(20px,5vw,32px);border-radius:28px;background:linear-gradient(135deg,#ec407a,#1565c0);color:#fff;border:none;cursor:pointer;font-family:var(--font-sans);font-weight:500;animation:pulse 1.8s ease-in-out infinite;}
+.intro-btn:hover{opacity:0.9;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(236,64,122,0.5);}50%{box-shadow:0 0 0 12px rgba(236,64,122,0);}}
+
+#game{display:none;padding:0.75rem 0;background:#0d0d0d;border-radius:var(--border-radius-lg);}
+
+#turn-banner{text-align:center;font-size:clamp(11px,3vw,13px);font-weight:500;padding:7px;border-radius:var(--border-radius-md);margin:0 0.5rem 8px;}
+.bp{background:#1a0d14;color:#ec407a;border:0.5px solid #ec407a;}
+.be{background:#0d1424;color:#42a5f5;border:0.5px solid #42a5f5;}
+
+.hud{display:flex;gap:6px;margin:0 0.5rem 8px;flex-wrap:wrap;}
+.hc{background:#1a1a1a;border-radius:var(--border-radius-md);padding:6px 10px;flex:1;min-width:70px;border:0.5px solid #2a2a2a;}
+.hl{font-size:10px;color:#666;margin-bottom:2px;}
+.hv{font-size:clamp(14px,4vw,17px);font-weight:500;color:#eee;}
+
+.grid-wrap{display:flex;gap:10px;align-items:flex-start;padding:0 0.5rem;}
+
+#battlefield{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;flex:1;min-width:0;}
+
+.cell{aspect-ratio:1;border-radius:3px;border:0.5px solid #222;background:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.5vw,18px);position:relative;transition:background 0.1s;user-select:none;}
+.cell:hover{background:#1e1e1e;border-color:#333;}
+.cell.selected{background:#1a0a10;border:1.5px solid #ec407a;}
+.cell.moveable{background:#0d1a10;border-color:#1b5e20;}
+.cell.attackable{background:#1a0d14;border-color:#ec407a;cursor:crosshair;}
+.cell.enemy-cell{background:#0d1424;}
+.cell.ally-cell{background:#1a0d14;}
+.cell.obstacle{background:#0a0a0a;cursor:default;}
+.hp-bar{position:absolute;bottom:2px;left:2px;right:2px;height:2px;border-radius:2px;background:#222;}
+.hp-fill{height:100%;border-radius:2px;background:#ec407a;transition:width 0.2s;}
+.hp-fill.low{background:#c62828;}
+
+.sidebar{width:clamp(130px,28vw,190px);flex-shrink:0;display:flex;flex-direction:column;gap:7px;}
+.ucard{background:#111;border:0.5px solid #2a2a2a;border-radius:var(--border-radius-lg);padding:9px 11px;}
+.ucard h3{font-size:clamp(10px,2.5vw,12px);font-weight:500;margin-bottom:5px;color:#eee;}
+.ustat{font-size:clamp(9px,2vw,11px);color:#555;margin:2px 0;display:flex;justify-content:space-between;}
+.ustat span{color:#ccc;font-weight:500;}
+.btn-row{display:flex;flex-direction:column;gap:5px;}
+button.act{cursor:pointer;font-family:var(--font-sans);font-size:clamp(10px,2.5vw,12px);padding:6px 9px;border-radius:var(--border-radius-md);border:0.5px solid #333;background:#111;color:#ccc;text-align:left;}
+button.act:hover:not(:disabled){background:#1e1e1e;}
+button.act:disabled{opacity:0.3;cursor:default;}
+button.act.move{border-color:#1565c0;color:#42a5f5;}
+button.act.attack{background:#7b0038;color:#ffb3cc;border-color:#ec407a;}
+button.act.attack:hover:not(:disabled){background:#9c0047;}
+button.act.end{background:#1a237e;color:#90caf9;border-color:#1565c0;}
+button.act.end:hover:not(:disabled){background:#283593;}
+#log-box{background:#0a0a0a;border-radius:var(--border-radius-md);padding:6px 8px;font-size:clamp(9px,2vw,11px);color:#555;max-height:90px;overflow-y:auto;border:0.5px solid #1a1a1a;}
+.log-entry{margin:2px 0;line-height:1.4;color:#777;}
+
+#win-overlay{display:none;min-height:400px;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;border-radius:var(--border-radius-lg);}
+#win-overlay.show{display:flex;}
+.win-box{background:#111;border-radius:var(--border-radius-lg);padding:clamp(1.2rem,4vw,2rem);text-align:center;max-width:300px;width:90%;border:1px solid #ec407a;}
+.win-emoji{font-size:clamp(36px,10vw,52px);margin-bottom:6px;}
+.win-name{font-size:clamp(22px,7vw,32px);font-weight:500;letter-spacing:4px;background:linear-gradient(135deg,#ec407a,#42a5f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.win-title{font-size:clamp(14px,4vw,18px);font-weight:500;color:#eee;margin-bottom:8px;}
+.win-msg{font-size:clamp(11px,3vw,13px);color:#888;margin-bottom:16px;line-height:1.7;}
+.win-btn{background:linear-gradient(135deg,#ec407a,#1565c0);color:#fff;border:none;border-radius:20px;padding:10px 24px;font-size:14px;cursor:pointer;font-family:var(--font-sans);}
+</style>
+
+<div id="intro">
+  <div class="stars" id="stars"></div>
+  <div class="conf-wrap" id="confetti"></div>
+  <div class="intro-cake">🎂</div>
+  <div class="intro-name">AARON</div>
+  <div class="intro-title">Happy Birthday!</div>
+  <div class="intro-sub">Birthday Warhammer: Battle of the Candles<br>Command your army & crush the darkness!</div>
+  <button class="music-btn" id="music-toggle" onclick="toggleMusic()">🎵 Play Birthday Song</button>
+  <button class="intro-btn" onclick="startGame()">⚔️ Fight, AARON!</button>
+</div>
+
+<div id="game">
+  <div id="turn-banner" class="bp">🎀 AARON's Turn — Birthday Brigade</div>
+  <div class="hud">
+    <div class="hc"><div class="hl">Turn</div><div class="hv" id="turn-num">1</div></div>
+    <div class="hc"><div class="hl">AARON's Army</div><div class="hv" id="ally-count">5</div></div>
+    <div class="hc"><div class="hl">Enemies</div><div class="hv" id="enemy-count">5</div></div>
+    <div class="hc"><div class="hl">Phase</div><div class="hv" id="phase-lbl">Select</div></div>
+  </div>
+  <div class="grid-wrap">
+    <div id="battlefield"></div>
+    <div class="sidebar">
+      <div class="ucard" id="sel-card">
+        <h3>Select a unit</h3>
+        <div class="ustat">Tap a pink unit<span></span></div>
+        <div class="ustat">to start fighting<span></span></div>
+      </div>
+      <div class="btn-row">
+        <button class="act move" id="btn-move" disabled>🦶 Move</button>
+        <button class="act attack" id="btn-attack" disabled>🎂 Attack!</button>
+        <button class="act end" id="btn-end">🎁 End Turn ↗</button>
+      </div>
+      <div id="log-box"><div class="log-entry">🎂 AARON's Birthday Battle begins!</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="win-overlay">
+  <div class="win-box">
+    <div class="win-emoji" id="win-emoji">🎉</div>
+    <div class="win-name">AARON</div>
+    <div class="win-title" id="win-title">Victory!</div>
+    <div class="win-msg" id="win-msg"></div>
+    <button class="win-btn" onclick="restartGame()">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+const GRID=8, OBS=[10,11,19,27,36,44,52,53];
+const TYPES={
+  candle_knight:{emoji:'🕯️',name:'Candle Knight',  hp:18,atk:5, move:2,range:1},
+  cake_siege:   {emoji:'🎂',name:'Cake Siege',      hp:12,atk:9, move:1,range:3},
+  balloon_scout:{emoji:'🎈',name:'Balloon Scout',   hp:10,atk:4, move:4,range:1},
+  gift_guard:   {emoji:'🎁',name:'Gift Guard',      hp:22,atk:3, move:1,range:1},
+  cupcake_mage: {emoji:'🧁',name:'Cupcake Mage',    hp:8, atk:7, move:2,range:2},
+  skull_cake:   {emoji:'💀',name:'Skull Cake',      hp:14,atk:6, move:2,range:2},
+  dark_balloon: {emoji:'🖤',name:'Dark Balloon',    hp:10,atk:5, move:3,range:1},
+  cursed_gift:  {emoji:'🎀',name:'Cursed Gift',     hp:20,atk:4, move:1,range:1},
+  shadow_mage:  {emoji:'🌑',name:'Shadow Mage',     hp:7, atk:8, move:2,range:3},
+  bone_siege:   {emoji:'☠️',name:'Bone Siege',      hp:11,atk:10,move:1,range:3},
+};
+const WIN_MSGS=[
+  'May this birthday be the start of your greatest adventure yet, AARON! You are amazing! 🌟',
+  'Happy Birthday AARON! Wishing you a year full of joy, victories, and cake! 🎂✨',
+  'AARON, you conquered the darkness! May every day be as bright as today! 💕',
+];
+const COLORS=['#ec407a','#42a5f5','#fff','#f48fb1','#90caf9','#ce93d8'];
+
+function makeStars(){
+  const w=document.getElementById('stars'); w.innerHTML='';
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=(1+Math.random()*2.5)+'px';
+    s.style.cssText=`width:${sz};height:${sz};top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*2}s;`;
+    w.appendChild(s);
+  }
+}
+function makeConfetti(){
+  const w=document.getElementById('confetti'); w.innerHTML='';
+  for(let i=0;i<32;i++){
+    const d=document.createElement('div'); d.className='cp';
+    const sz=(5+Math.random()*9)+'px';
+    d.style.cssText=`left:${Math.random()*100}%;width:${sz};height:${sz};background:${COLORS[Math.floor(Math.random()*COLORS.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    w.appendChild(d);
+  }
+}
+
+let audioCtx=null,musicPlaying=false,musicNodes=[];
+function toggleMusic(){
+  if(!musicPlaying) playBirthday(); else stopMusic();
+}
+function stopMusic(){
+  musicNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  musicNodes=[];musicPlaying=false;
+  document.getElementById('music-toggle').textContent='🎵 Play Birthday Song';
+}
+function playBirthday(){
+  try{
+    if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    stopMusic();
+    const notes=[
+      [261.6,0],[261.6,0.375],[293.7,0.5],[261.6,1],[349.2,1.5],[329.6,2],
+      [261.6,3],[261.6,3.375],[293.7,3.5],[261.6,4],[392,4.5],[349.2,5],
+      [261.6,6],[261.6,6.375],[523.3,6.5],[440,7],[349.2,7.5],[329.6,8],[293.7,8.5],
+      [466.2,9],[466.2,9.375],[440,9.5],[349.2,10],[392,10.5],[349.2,11],
+    ];
+    const dur=0.45;
+    notes.forEach(([freq,t])=>{
+      const o=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type='sine'; o.frequency.value=freq;
+      const start=audioCtx.currentTime+t*0.36;
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(0.18,start+0.02);
+      g.gain.linearRampToValueAtTime(0,start+dur);
+      o.start(start); o.stop(start+dur+0.05);
+      musicNodes.push(o);
+    });
+    musicPlaying=true;
+    document.getElementById('music-toggle').textContent='🔇 Stop Music';
+    setTimeout(()=>{musicPlaying=false;document.getElementById('music-toggle').textContent='🎵 Play Birthday Song';},12000);
+  } catch(e){console.log(e);}
+}
+
+let units=[],selected=null,phase='select',turnNum=1,playerTurn=true,gameOver=false;
+function mkUnit(k,team,pos){const t=TYPES[k];return{k,team,pos,hp:t.hp,maxHp:t.hp,moved:false,attacked:false};}
+function startGame(){
+  stopMusic();
+  document.getElementById('intro').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('win-overlay').classList.remove('show');
+  units=[
+    mkUnit('candle_knight','player',0),mkUnit('cake_siege','player',8),
+    mkUnit('balloon_scout','player',16),mkUnit('gift_guard','player',24),
+    mkUnit('cupcake_mage','player',32),
+    mkUnit('skull_cake','enemy',7),mkUnit('dark_balloon','enemy',15),
+    mkUnit('cursed_gift','enemy',23),mkUnit('shadow_mage','enemy',31),
+    mkUnit('bone_siege','enemy',63),
+  ];
+  selected=null;phase='select';turnNum=1;playerTurn=true;gameOver=false;
+  render();
+}
+function restartGame(){document.getElementById('win-overlay').classList.remove('show');startGame();}
+function uAt(pos){return units.find(u=>u.pos===pos&&u.hp>0);}
+function dist(a,b){return Math.abs(a%GRID-b%GRID)+Math.abs(Math.floor(a/GRID)-Math.floor(b/GRID));}
+function reach(from,r){const o=[];for(let i=0;i<64;i++)if(!OBS.includes(i)&&!uAt(i)&&i!==from&&dist(from,i)<=r)o.push(i);return o;}
+function atk(from,r){return units.filter(u=>u.team==='enemy'&&u.hp>0&&dist(from,u.pos)<=r).map(u=>u.pos);}
+function log(m){const b=document.getElementById('log-box');const d=document.createElement('div');d.className='log-entry';d.textContent=m;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function doAtk(a,def){
+  const dmg=TYPES[a.k].atk+Math.floor(Math.random()*4)-1;
+  def.hp=Math.max(0,def.hp-dmg);
+  const at=TYPES[a.k],dt=TYPES[def.k];
+  log(`${at.emoji} ${at.name} hits ${dt.emoji} ${dt.name} for ${dmg}! (${def.hp}/${def.maxHp})`);
+  if(def.hp<=0)log(`💥 ${dt.name} defeated!`);
+}
+function checkWin(){
+  const alive=t=>units.filter(u=>u.team===t&&u.hp>0).length;
+  if(alive('enemy')===0){showEnd(true);return true;}
+  if(alive('player')===0){showEnd(false);return true;}
+  return false;
+}
+function showEnd(won){
+  gameOver=true;
+  document.getElementById('win-emoji').textContent=won?'🎉':'💀';
+  document.getElementById('win-title').textContent=won?'Victory, AARON!':'Defeated...';
+  document.getElementById('win-msg').textContent=won?WIN_MSGS[Math.floor(Math.random()*WIN_MSGS.length)]:'No worries, AARON! Happy Birthday anyway — try again! 🎂';
+  document.getElementById('win-overlay').classList.add('show');
+}
+function render(){
+  const bf=document.getElementById('battlefield');bf.innerHTML='';
+  const mvC=(phase==='move'&&selected)?reach(selected.pos,TYPES[selected.k].move):[];
+  const atC=(phase==='attack'&&selected)?atk(selected.pos,TYPES[selected.k].range):[];
+  for(let i=0;i<64;i++){
+    const c=document.createElement('div');c.className='cell';
+    const u=uAt(i);
+    if(OBS.includes(i)){c.classList.add('obstacle');c.textContent='🪨';}
+    else if(u){
+      c.textContent=TYPES[u.k].emoji;
+      c.classList.add(u.team==='player'?'ally-cell':'enemy-cell');
+      if(selected&&u===selected)c.classList.add('selected');
+      const bar=document.createElement('div');bar.className='hp-bar';
+      const fill=document.createElement('div');fill.className='hp-fill';
+      const p=u.hp/u.maxHp;fill.style.width=Math.round(p*100)+'%';
+      if(p<0.4)fill.classList.add('low');
+      bar.appendChild(fill);c.appendChild(bar);
+    } else if(mvC.includes(i)){c.classList.add('moveable');c.textContent='·';}
+    if(atC.includes(i)){c.classList.add('attackable');const eu=uAt(i);if(eu)c.textContent=TYPES[eu.k].emoji;}
+    c.addEventListener('click',()=>onCell(i));
+    bf.appendChild(c);
+  }
+  updHUD();updSide();
+}
+function updHUD(){
+  document.getElementById('turn-num').textContent=turnNum;
+  document.getElementById('ally-count').textContent=units.filter(u=>u.team==='player'&&u.hp>0).length;
+  document.getElementById('enemy-count').textContent=units.filter(u=>u.team==='enemy'&&u.hp>0).length;
+  const pl={select:'Select',move:'Move',attack:'Attack!'};
+  document.getElementById('phase-lbl').textContent=pl[phase]||phase;
+  const bn=document.getElementById('turn-banner');
+  if(!gameOver){bn.className=playerTurn?'bp':'be';bn.textContent=playerTurn?'🎀 AARON\'s Turn — Birthday Brigade':'💀 Enemy Turn — Doom Host';}
+}
+function updSide(){
+  const card=document.getElementById('sel-card');
+  const bm=document.getElementById('btn-move'),ba=document.getElementById('btn-attack');
+  if(!selected||selected.hp<=0){
+    card.innerHTML='<h3>Select a unit</h3><div class="ustat">Tap a pink unit<span></span></div>';
+    bm.disabled=true;ba.disabled=true;return;
+  }
+  const t=TYPES[selected.k];
+  card.innerHTML=`<h3>${t.emoji} ${t.name}</h3>
+    <div class="ustat">HP <span>${selected.hp}/${selected.maxHp}</span></div>
+    <div class="ustat">Atk <span>${t.atk}</span></div>
+    <div class="ustat">Move <span>${t.move}</span></div>
+    <div class="ustat">Range <span>${t.range}</span></div>
+    <div class="ustat">Status <span>${selected.moved?(selected.attacked?'Done':'Moved'):'Ready'}</span></div>`;
+  bm.disabled=selected.moved||!playerTurn;
+  ba.disabled=selected.attacked||!playerTurn;
+}
+function onCell(idx){
+  if(gameOver||!playerTurn)return;
+  const u=uAt(idx);
+  if(phase==='select'){if(u&&u.team==='player'){selected=u;render();}}
+  else if(phase==='move'){
+    if(reach(selected.pos,TYPES[selected.k].move).includes(idx)){
+      log(`${TYPES[selected.k].emoji} ${TYPES[selected.k].name} moves!`);
+      selected.pos=idx;selected.moved=true;phase='select';render();
+    } else if(u&&u.team==='player'){selected=u;phase='select';render();}
+    else{phase='select';render();}
+  } else if(phase==='attack'){
+    if(atk(selected.pos,TYPES[selected.k].range).includes(idx)){
+      doAtk(selected,uAt(idx));selected.attacked=true;phase='select';checkWin();render();
+    } else{phase='select';render();}
+  }
+}
+document.getElementById('btn-move').addEventListener('click',()=>{if(!selected||selected.moved||!playerTurn)return;phase='move';render();});
+document.getElementById('btn-attack').addEventListener('click',()=>{if(!selected||selected.attacked||!playerTurn)return;phase='attack';render();});
+document.getElementById('btn-end').addEventListener('click',()=>{
+  if(gameOver){restartGame();return;}
+  if(!playerTurn)return;
+  phase='select';selected=null;playerTurn=false;render();
+  log('--- Enemy turn begins ---');
+  setTimeout(enemyTurn,500);
+});
+function enemyTurn(){
+  const en=units.filter(u=>u.team==='enemy'&&u.hp>0);let idx=0;
+  function next(){
+    if(idx>=en.length||gameOver){
+      setTimeout(()=>{playerTurn=true;turnNum++;phase='select';log(`--- Turn ${turnNum} — Go, AARON! ---`);render();},400);
+      return;
+    }
+    const e=en[idx++];if(e.hp<=0){next();return;}
+    const t=TYPES[e.k];
+    const al=units.filter(u=>u.team==='player'&&u.hp>0);
+    if(!al.length){checkWin();return;}
+    const nr=al.sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
+    if(dist(e.pos,nr.pos)<=t.range){doAtk(e,nr);checkWin();}
+    else{
+      const mv=reach(e.pos,t.move);
+      if(mv.length){const best=mv.sort((a,b)=>dist(a,nr.pos)-dist(b,nr.pos))[0];e.pos=best;}
+      const nc=al.filter(u=>u.hp>0&&dist(e.pos,u.pos)<=t.range);
+      if(nc.length){doAtk(e,nc[0]);checkWin();}
+    }
+    render();setTimeout(next,300);
+  }
+  next();
+}
+makeStars();makeConfetti();
+</script>
